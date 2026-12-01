@@ -43,7 +43,7 @@ export async function generateMetadata({ params }) {
   const body = own ? firstSentence(own) : firstSentence(info.use);
   const customDesc = (p.seo_description || '').trim();
   const description = customDesc || clip(
-    `${p.name} supplier & distributor in Pakistan. ${body} Order from IntraMed Solution, Lahore. Call or WhatsApp for price & availability.`,
+    `Buy ${cleanName(p.name)} in Pakistan from IntraMed Solution, Lahore. Genuine, sterile, single-use. ${body} Get a quotation fast and delivery in 2-3 days. WhatsApp 0315-6564179.`,
     158
   );
   const customKeys = (p.seo_keywords || '').split(',').map((k) => k.trim()).filter(Boolean);

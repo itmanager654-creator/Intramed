@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
-// After 30 seconds with no activity the whole screen turns black and the logo spins in 3D at the centre.
-// Any touch, click, key press or scroll removes it. Not shown on the admin panel.
+// After 30 seconds with no activity the screen turns white and the logo spins in 3D at the centre
+// (in its real colours). Any touch, click, key press or scroll removes it. Not shown on admin or accounts.
 const IDLE_MS = 30000;
 
 export default function IdleOverlay() {
@@ -24,7 +24,7 @@ export default function IdleOverlay() {
   return (
     <div className="idle-screen" role="dialog" aria-label="Screen saver" aria-modal="true">
       <div className="idle-logo">
-        <img src="/logo-light.png" alt="" className="idle-logo-img" />
+        <img src="/logo.png" alt="" className="idle-logo-img" />
       </div>
     </div>
   );

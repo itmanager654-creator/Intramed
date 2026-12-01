@@ -101,8 +101,8 @@ button[aria-label="Toggle dark mode"]:active { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .logo-3d.is-spinning { animation: none; } }
 
 /* Full-screen idle screen: black background, big logo spinning in 3D at the centre */
-.idle-screen { position: fixed; inset: 0; z-index: 200; background: #000; display: grid; place-items: center; animation: idleFade 0.6s ease both; }
-.idle-logo { width: min(72vw, 420px); perspective: 900px; filter: drop-shadow(0 0 24px rgba(196, 22, 28, 0.45)); }
+.idle-screen { position: fixed; inset: 0; z-index: 200; background: #ffffff; display: grid; place-items: center; animation: idleFade 0.6s ease both; }
+.idle-logo { width: min(72vw, 420px); perspective: 900px; }
 .idle-logo-img { display: block; width: 100%; height: auto; backface-visibility: visible; animation: idleSpin 4s linear infinite; }
 @keyframes idleSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 @keyframes idleFade { from { opacity: 0; } to { opacity: 1; } }
