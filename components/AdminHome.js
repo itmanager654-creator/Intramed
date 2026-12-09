@@ -45,7 +45,7 @@ function Section({ kind, flash }) {
   }
   async function add(e) {
     e.preventDefault();
-    if (!img && !confirm('No logo selected. Add without a logo?')) return;
+    if (!img && !(await askConfirm({ title: 'No logo selected', message: 'Add this item without a logo?', confirmText: 'Add anyway' }))) return;
     setBusy(true);
     try {
       await call(kind, 'POST', { ...vals, [cfg.img]: img, sort: rows.length });
@@ -63,7 +63,7 @@ function Section({ kind, flash }) {
     } catch (err) { flash(err.message); }
     e.target.value = '';
   }
-  async function del(id) { if (!confirm('Delete this item?')) return; try { await call(kind, 'DELETE', null, `?id=${id}`); await load(); } catch (e) { flash(e.message); } }
+  async function del(id) { if (!(await askConfirm({ title: 'Delete this item?', message: 'This cannot be undone.', confirmText: 'Delete', danger: true }))) return; try { await call(kind, 'DELETE', null, `?id=${id}`); await load(); } catch (e) { flash(e.message); } }
 
   return (
     <div className="card p-5">

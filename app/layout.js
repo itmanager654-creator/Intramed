@@ -6,6 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import ScrollReveal from '@/components/ScrollReveal';
 import IdleOverlay from '@/components/IdleOverlay';
+import Dialog from '@/components/accounts/Dialog';
 import { SITE } from '@/lib/site';
 import { getContent, contactOf } from '@/lib/content';
 
@@ -101,6 +102,7 @@ export default async function RootLayout({ children }) {
         <Footer />
         <ScrollReveal />
         <IdleOverlay />
+        <Dialog />
         <FloatingWhatsApp number={ct.wa} message={ct.waMsg} />
         <JsonLd data={graph} />
       </body>

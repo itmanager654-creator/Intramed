@@ -134,7 +134,7 @@ async function _DELETE(req, { params }) {
 
 const safe = (fn) => async (req, ctx) => {
   try { return await fn(req, ctx); }
-  catch (e) { console.error(e); return no(e?.message || 'Server error', 500); }
+  catch (e) { console.error(e); return no('Server error. Please try again.', 500); }
 };
 export const GET = safe(_GET);
 export const POST = safe(_POST);

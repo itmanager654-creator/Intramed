@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { words } from '@/lib/numWords';
 import { askConfirm } from '@/lib/dialog';
 import Dialog from '@/components/accounts/Dialog';
+import PasswordField from '@/components/PasswordField';
+import WrongPasswordAlert from '@/components/WrongPasswordAlert';
 
 const DOC = {
   office: 'Office # 05 Opposite Jamal-e-Mustafa Mosque Amir Town Road, Harbanspura, Lahore.',
@@ -97,6 +99,7 @@ export default function AccountsApp() {
 function Login({ onOk }) {
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
+  const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
   async function go(e) {
     e.preventDefault();
@@ -107,17 +110,19 @@ function Login({ onOk }) {
       onOk();
     } catch (x) {
       setErr(x.message);
+      if (x.status === 401) setWrong(true);
     }
     setBusy(false);
   }
   return (
     <div className="acc acc-login grid min-h-screen place-items-center p-4">
+      <WrongPasswordAlert open={wrong} onClose={() => setWrong(false)} />
       <form onSubmit={go} className="acc-card w-full max-w-sm space-y-4 p-7">
         <div className="text-center">
           <img src="/logo.png" alt="IntraMed Solution" className="mx-auto h-16 w-auto" />
           <h1 className="mt-3 text-xl font-bold">Accounts login</h1>
         </div>
-        <input type="password" autoFocus className="field" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        <PasswordField autoFocus placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
         {err && <p className="text-sm text-red-700">{err}</p>}
         <button disabled={busy || !pw} className="btn btn-primary w-full disabled:opacity-60">{busy ? 'Checking…' : 'Log in'}</button>
         <p className="text-center text-xs text-muted">This device stays logged in for 30 days.</p>

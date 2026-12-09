@@ -103,7 +103,7 @@ export default function AdminPanel() {
     catch (err) { flash(err.message); }
     setBusy(false); e.target.value = '';
   }
-  const del = async (res, id) => { if (!confirm('Delete this item?')) return; try { await api(res, 'DELETE', null, `?id=${id}`); await loadAll(); } catch (e) { flash(e.message); } };
+  const del = async (res, id) => { if (!(await askConfirm({ title: 'Delete this item?', message: 'This cannot be undone.', confirmText: 'Delete', danger: true }))) return; try { await api(res, 'DELETE', null, `?id=${id}`); await loadAll(); } catch (e) { flash(e.message); } };
   const setStatus = async (id, status) => { await api('inquiries', 'PATCH', { id, status }); await loadAll(); };
   const logout = async () => { await fetch('/api/admin/logout/', { method: 'POST' }); window.location.reload(); };
 
