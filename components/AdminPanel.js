@@ -7,6 +7,25 @@ import AdminContent from '@/components/AdminContent';
 import AdminNotify from '@/components/AdminNotify';
 import { prepareImage } from '@/lib/clientImage';
 
+
+const QUOTES = [
+  'Every inquiry is a hospital waiting for help. Reply kindly and quickly.',
+  'Small details build big trust. Keep every product page honest and clear.',
+  'Good service is remembered longer than a good price.',
+  'Your patients deserve the right device, on time. Let us make that happen.',
+  'A fast reply today becomes a repeat order tomorrow.',
+];
+const greetingFor = (h) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night');
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.15;
+    o.start(); o.stop(ctx.currentTime + 0.35);
+  } catch {}
+}
+
 const api = async (res, method = 'GET', body, qs = '') => {
   const r = await fetch(`/api/admin/${res}/${qs}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
@@ -44,6 +63,10 @@ export default function AdminPanel() {
   const [products, setProducts] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [inquiries, setInquiries] = useState([]);
+  const [alertMsg, setAlertMsg] = useState('');
+  const [pendingDel, setPendingDel] = useState(null);
+  const [greet, setGreet] = useState({ hi: 'Hello', quote: QUOTES[0] });
+  useEffect(() => { const d = new Date(); setGreet({ hi: greetingFor(d.getHours()), quote: QUOTES[d.getDate() % QUOTES.length] }); }, []);
   const [form, setForm] = useState(EMPTY);
   const [gal, setGal] = useState({ category: 'Cardiology', caption: '' });
   const [msg, setMsg] = useState('');
@@ -67,6 +90,11 @@ export default function AdminPanel() {
         const top = list[0]?.id || 0;
         if (seen.current !== null && top > seen.current && 'Notification' in window && Notification.permission === 'granted') {
           new Notification('New inquiry', { body: `${list[0].name} — ${list[0].product || list[0].message.slice(0, 60)}` });
+        }
+        if (seen.current !== null && top > seen.current) {
+          beep();
+          setAlertMsg(`New inquiry from ${list[0].name}`);
+          document.title = '(new) Admin dashboard';
         }
         seen.current = top;
       } catch {}
@@ -113,11 +141,20 @@ export default function AdminPanel() {
   return (
     <div className="wrap section">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Admin dashboard</h1>
+        <div>
+          <p className="text-sm text-muted">{greet.hi}, Mr Naeem</p>
+          <h1 className="text-2xl font-extrabold md:text-3xl">Let's have tea together, Mr Naeem ☕</h1>
+          <p className="mt-1 text-sm italic text-muted">“{greet.quote}”</p>
+        </div>
         <div className="flex gap-2">
           <button className="btn btn-outline !py-2" onClick={logout}>Log out</button>
         </div>
       </div>
+      {alertMsg && (
+        <button onClick={() => { setAlertMsg(''); document.title = 'Admin dashboard'; }} className="mb-6 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-left font-semibold text-white shadow-lg">
+          🔔 {alertMsg} · tap to dismiss
+        </button>
+      )}
       <AdminNotify flash={flash} />
       <div className="mb-6 flex flex-wrap gap-2">{tabBtn('inquiries', `Inquiries${newCount ? ` (${newCount} new)` : ''}`)}{tabBtn('products', `Products (${products.length})`)}{tabBtn('gallery', `Gallery (${gallery.length})`)}{tabBtn('home', 'Homepage')}{tabBtn('content', 'Website text')}</div>
       {msg && (
@@ -218,7 +255,14 @@ export default function AdminPanel() {
                 <tr key={p.id} className="border-t border-line">
                   <td className="p-3">{p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image_url} alt="" className="h-12 w-12 rounded object-cover" /> : '—'}</td>
                   <td className="p-3 font-medium">{p.name}</td><td className="p-3 text-muted">{p.category}</td>
-                  <td className="whitespace-nowrap p-3 text-right"><button className="mr-3 text-brand" onClick={() => { setForm({ ...p, sort: p.sort ?? 0 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button><button className="text-muted" onClick={() => del('products', p.id)}>Delete</button></td>
+                  <td className="whitespace-nowrap p-3 text-right"><button className="mr-3 text-brand" onClick={() => { setForm({ ...p, sort: p.sort ?? 0 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>{pendingDel === p.id ? (
+                      <span className="inline-flex items-center gap-3">
+                        <button className="font-semibold text-red-700" onClick={async () => { setPendingDel(null); try { await api('products', 'DELETE', null, `?id=${p.id}`); flash('Product deleted'); await loadAll(); } catch (e) { flash(e.message); } }}>Yes, delete</button>
+                        <button className="text-muted" onClick={() => setPendingDel(null)}>No</button>
+                      </span>
+                    ) : (
+                      <button className="font-semibold text-red-700 hover:underline" onClick={() => setPendingDel(p.id)}>Delete</button>
+                    )}</td>
                 </tr>))}
               </tbody>
             </table>
