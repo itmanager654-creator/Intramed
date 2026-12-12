@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { query } from '@/lib/db';
+import { query, ensureProductSeo } from '@/lib/db';
 import { getCategoryByKey } from '@/lib/categories';
 
 // Shared internal-link block: a card grid of product links (image + name + category).
@@ -27,7 +27,8 @@ export function DeviceGrid({ items, cols = 'sm:grid-cols-2 lg:grid-cols-3' }) {
 
 // Newest products across ALL specialities, so every new device gets links from the homepage.
 export async function LatestDevices({ limit = 6, exclude = null, title = 'Newest devices', eyebrow = 'Just added' }) {
-  const rows = await query`select slug, name, category, image_url from products order by id desc limit ${limit + 2}`;
+  await ensureProductSeo();
+  const rows = await query`select slug, name, category, image_url from products where hidden = false order by id desc limit ${limit + 2}`;
   const items = rows.filter((r) => !(exclude && r.slug === exclude.slug && r.category === exclude.category)).slice(0, limit);
   if (!items.length) return null;
   return (
@@ -43,10 +44,11 @@ export async function LatestDevices({ limit = 6, exclude = null, title = 'Newest
 
 // Product page: same-speciality devices first, filled up from other specialities, plus category links.
 export async function RelatedDevices({ product, category }) {
-  const same = await query`select slug, name, category, image_url from products where category = ${category.key} and id <> ${product.id} order by sort, id limit 6`;
+  await ensureProductSeo();
+  const same = await query`select slug, name, category, image_url from products where category = ${category.key} and id <> ${product.id} and hidden = false order by sort, id limit 6`;
   let items = same;
   if (items.length < 6) {
-    const more = await query`select slug, name, category, image_url from products where category <> ${category.key} order by id desc limit ${6 - items.length}`;
+    const more = await query`select slug, name, category, image_url from products where category <> ${category.key} and hidden = false order by id desc limit ${6 - items.length}`;
     items = [...items, ...more];
   }
   if (!items.length) return null;
@@ -55,5 +57,22 @@ export async function RelatedDevices({ product, category }) {
       <h2 className="mb-3 text-xl font-bold">Related medical devices</h2>
       <DeviceGrid items={items} cols="sm:grid-cols-2" />
     </div>
+  );
+}
+
+// Homepage block for products flagged as priority in admin.
+export async function FeaturedDevices() {
+  await ensureProductSeo();
+  const rows = await query`select slug, name, category, image_url from products where is_featured = true and hidden = false order by sort, id limit 8`;
+  const items = rows.filter((r) => getCategoryByKey(r.category));
+  if (!items.length) return null;
+  return (
+    <section className="section">
+      <div className="wrap">
+        <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">Priority devices</p>
+        <h2 className="mb-8 text-3xl font-bold md:text-4xl">Most requested devices</h2>
+        <DeviceGrid items={items} cols="sm:grid-cols-2 lg:grid-cols-4" />
+      </div>
+    </section>
   );
 }

@@ -6,7 +6,7 @@ import { getContent, contactOf } from '@/lib/content';
 import { buildMeta } from '@/lib/seo';
 import OrganArt from '@/components/OrganArt';
 import LogoSlider from '@/components/LogoSlider';
-import { LatestDevices } from '@/components/DeviceLinks';
+import { LatestDevices, FeaturedDevices } from '@/components/DeviceLinks';
 import JsonLd from '@/components/JsonLd';
 
 export const dynamic = 'force-dynamic';
@@ -121,6 +121,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <FeaturedDevices />
+
       <LatestDevices />
 
       {featured.length > 0 && (
@@ -195,7 +197,7 @@ export default async function Home() {
           <Head eyebrow="Trusted by" title={t('home.clientsHeading')} />
           <div className="reveal mt-10" style={{ '--d': '100ms' }}>
             {clients.length > 0
-              ? <LogoSlider variant="client" items={clients.map((c) => ({ id: c.id, name: c.label, logo: c.logo_url }))} />
+              ? <LogoSlider variant="client" interval={7000} items={clients.map((c) => ({ id: c.id, name: c.label, logo: c.logo_url }))} />
               : <Empty text="Client logos will appear here" />}
           </div>
         </div>

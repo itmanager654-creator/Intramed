@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { query } from '@/lib/db';
+import { query, ensureProductSeo } from '@/lib/db';
 import { CATEGORIES, getCategory, categoryFaqs } from '@/lib/categories';
 import { getContent } from '@/lib/content';
 import { buildMeta, CATEGORY_KEYWORDS } from '@/lib/seo';
@@ -24,7 +24,8 @@ export default async function CategoryPage({ params }) {
   if (!c) notFound();
   const t = await getContent();
   const k = (s) => t(`cat.${c.slug}.${s}`);
-  const products = await query`select id, slug, name, spec, image_url from products where category = ${c.key} order by sort, id`;
+  await ensureProductSeo();
+  const products = await query`select id, slug, name, spec, image_url from products where category = ${c.key} and hidden = false order by sort, id`;
   const faqs = categoryFaqs(c, t('contact.phone'));
   const url = `${SITE.url}/${c.slug}/`;
   const words = k('h1').split(' ');

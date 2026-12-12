@@ -15,7 +15,7 @@ const ORDER = 'Send a product inquiry at ' + SITE.url + '/contact/ or WhatsApp 0
 
 export async function GET() {
   await ensureProductSeo();
-  const products = await query`select slug, name, category, description, intro, spec from products order by category, sort, id`;
+  const products = await query`select slug, name, category, description, intro, spec from products where hidden = false order by category, sort, id`;
   const L = [];
   const qa = (q, a) => { L.push(`Q: ${q}`, `A: ${a}`, ''); };
 

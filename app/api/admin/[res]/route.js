@@ -46,6 +46,8 @@ async function _POST(req, { params }) {
       values (${b.category}, ${slug}, ${b.name.trim()}, ${b.spec || ''}, ${b.description || ''}, ${b.image_url || ''}, ${Number(b.sort) || 0},
       ${x('seo_title')}, ${x('seo_description')}, ${x('seo_keywords')},
       ${x('intro')}, ${x('features')}, ${x('specs')}, ${x('uses')}, ${x('faqs')}, ${x('brand')}, ${x('origin')}, ${x('reg_no')}, ${x('sizes')}, ${x('img_alt')}) returning *`;
+    await sql`update products set hidden = ${b.hidden === true}, is_featured = ${b.is_featured === true} where id = ${r[0].id}`;
+    await sql`update products set packaging = ${x('packaging')}, sterilization = ${x('sterilization')}, certifications = ${x('certifications')} where id = ${r[0].id}`;
     return NextResponse.json(r[0]);
   }
   if (params.res === 'gallery') {
@@ -107,6 +109,8 @@ async function _PUT(req, { params }) {
     intro = ${x('intro')}, features = ${x('features')}, specs = ${x('specs')}, uses = ${x('uses')}, faqs = ${x('faqs')},
     brand = ${x('brand')}, origin = ${x('origin')}, reg_no = ${x('reg_no')}, sizes = ${x('sizes')}, img_alt = ${x('img_alt')}
     where id = ${Number(b.id)} returning *`;
+  await sql`update products set hidden = ${b.hidden === true}, is_featured = ${b.is_featured === true} where id = ${Number(b.id)}`;
+  await sql`update products set packaging = ${x('packaging')}, sterilization = ${x('sterilization')}, certifications = ${x('certifications')} where id = ${Number(b.id)}`;
   return NextResponse.json(r[0] || {});
 }
 

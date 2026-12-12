@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { query, queryStrict } from '@/lib/db';
+import { query, queryStrict, ensureProductSeo } from '@/lib/db';
 import { getCategory } from '@/lib/categories';
 import { SITE } from '@/lib/site';
 import { getContent, contactOf } from '@/lib/content';
@@ -16,7 +16,8 @@ export const dynamic = 'force-dynamic';
 async function load(params) {
   const c = getCategory(params.slug);
   if (!c) return {};
-  const rows = await queryStrict`select * from products where category = ${c.key} and slug = ${params.product} limit 1`;
+  await ensureProductSeo();
+  const rows = await queryStrict`select * from products where category = ${c.key} and slug = ${params.product} and hidden = false limit 1`;
   return { c, p: rows[0] };
 }
 
@@ -112,9 +113,9 @@ export default async function ProductPage({ params }) {
           {pairs(p.specs).length > 0 && (
             <div className="card p-5 md:col-span-2"><h2 className="mb-3 text-lg font-bold">Specifications</h2>
               <table className="w-full text-sm"><tbody>{pairs(p.specs).map(([k, v]) => <tr key={k} className="border-t border-line"><th className="py-2 pr-4 text-left font-semibold">{k}</th><td className="py-2 text-muted">{v}</td></tr>)}</tbody></table></div>)}
-          {[["Brand", p.brand], ["Country of origin", p.origin], ["DRAP registration", p.reg_no], ["Available sizes", p.sizes]].filter(([, v]) => v).length > 0 && (
+          {[["Brand", p.brand], ["Country of origin", p.origin], ["DRAP registration", p.reg_no], ["Available sizes", p.sizes], ["Certifications", p.certifications], ["Packaging", p.packaging], ["Sterilization", p.sterilization]].filter(([, v]) => v).length > 0 && (
             <div className="card p-5 md:col-span-2"><h2 className="mb-3 text-lg font-bold">Product details</h2>
-              <table className="w-full text-sm"><tbody>{[["Brand", p.brand], ["Country of origin", p.origin], ["DRAP registration", p.reg_no], ["Available sizes", p.sizes]].filter(([, v]) => v).map(([k, v]) => <tr key={k} className="border-t border-line"><th className="py-2 pr-4 text-left font-semibold">{k}</th><td className="py-2 text-muted">{v}</td></tr>)}</tbody></table></div>)}
+              <table className="w-full text-sm"><tbody>{[["Brand", p.brand], ["Country of origin", p.origin], ["DRAP registration", p.reg_no], ["Available sizes", p.sizes], ["Certifications", p.certifications], ["Packaging", p.packaging], ["Sterilization", p.sterilization]].filter(([, v]) => v).map(([k, v]) => <tr key={k} className="border-t border-line"><th className="py-2 pr-4 text-left font-semibold">{k}</th><td className="py-2 text-muted">{v}</td></tr>)}</tbody></table></div>)}
         </div>
 
         <div className="prose-im mt-12 max-w-3xl">

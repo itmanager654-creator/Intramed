@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { query, ensureProductSeo } from '@/lib/db';
 import { CATEGORIES, getCategoryByKey } from '@/lib/categories';
 import { SITE } from '@/lib/site';
 
@@ -6,7 +6,8 @@ import { SITE } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
-  const products = await query`select category, slug, created_at from products order by id`;
+  await ensureProductSeo();
+  const products = await query`select category, slug, created_at from products where hidden = false order by id`;
   const dateOf = (p) => new Date(p.created_at);
   const latest = (list) => list.length ? new Date(Math.max(...list.map((p) => dateOf(p).getTime()))) : new Date('2026-01-01');
   const all = latest(products);

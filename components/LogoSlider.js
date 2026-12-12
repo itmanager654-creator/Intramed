@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Logo carousel: moves to the next set every 8 seconds, with arrows, dots and swipe. Pauses on hover/touch.
-export default function LogoSlider({ items, variant = 'client', interval = 8000 }) {
+export default function LogoSlider({ items, variant = 'client', interval = 7000 }) {
   const [per, setPer] = useState(2);
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
   const startX = useRef(null);
 
   useEffect(() => {
-    const calc = () => setPer(window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 3 : 2);
+    const calc = () => setPer(variant === 'client' ? 1 : window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 3 : 2);
     calc();
     window.addEventListener('resize', calc);
     return () => window.removeEventListener('resize', calc);
@@ -58,10 +58,10 @@ export default function LogoSlider({ items, variant = 'client', interval = 8000 
           {chunks.map((group, gi) => (
             <ul key={gi} className="grid w-full shrink-0 gap-4 px-1" style={{ gridTemplateColumns: `repeat(${per}, minmax(0, 1fr))` }} aria-hidden={gi !== safe ? 'true' : undefined}>
               {group.map((it) => (
-                <li key={it.id} className="card group flex min-h-[150px] flex-col items-center justify-center gap-2 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-xl">
-                  <div className="grid h-20 w-full place-items-center">
+                <li key={it.id} className={`card group flex flex-col items-center justify-center gap-3 text-center transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-xl ${variant === 'client' ? 'mx-auto h-[320px] w-full p-8 md:w-1/2' : 'min-h-[150px] p-4'}`}>
+                  <div className={`grid w-full place-items-center ${variant === 'client' ? 'h-56' : 'h-20'}`}>
                     {it.logo
-                      ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.logo} alt={`${it.name} logo`} loading="lazy" className="max-h-20 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105" />
+                      ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.logo} alt={`${it.name} logo`} loading="lazy" className={`${variant === 'client' ? 'max-h-48' : 'max-h-20'} w-auto max-w-full object-contain transition duration-300 group-hover:scale-105`} />
                       : <span className="grid h-16 w-16 place-items-center rounded-full bg-tint font-heading text-2xl font-bold text-brand">{it.name.slice(0, 1)}</span>}
                   </div>
                   <p className="text-sm font-semibold">{it.name}</p>

@@ -15,7 +15,7 @@ export default async function Gallery() {
   return (
     <div className="wrap section">
       <h1 className="text-3xl font-extrabold md:text-5xl">{t('gallery.heading')}</h1>
-      {items.length === 0 ? <p className="mt-6 text-muted">Photos are being added.</p> : (
+      {items.length === 0 ? null : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((g) => (
             <figure key={g.id} className="card overflow-hidden">

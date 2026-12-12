@@ -1,4 +1,5 @@
 'use client';
+import { askConfirm } from '@/lib/dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '@/lib/categories';
 import AdminHome from '@/components/AdminHome';
@@ -21,7 +22,7 @@ async function upload(file) {
   return j.url;
 }
 
-const EMPTY = { id: 0, category: 'Cardiology', name: '', spec: '', description: '', image_url: '', sort: 0, seo_title: '', seo_description: '', seo_keywords: '', intro: '', features: '', specs: '', uses: '', faqs: '', brand: '', origin: '', reg_no: '', sizes: '', img_alt: '' };
+const EMPTY = { id: 0, category: 'Cardiology', name: '', spec: '', description: '', image_url: '', sort: 0, seo_title: '', seo_description: '', seo_keywords: '', hidden: false, is_featured: false, intro: '', features: '', specs: '', uses: '', faqs: '', brand: '', origin: '', reg_no: '', sizes: '', img_alt: '', packaging: '', sterilization: '', certifications: '' };
 
 const IDLE_MS = 30 * 60 * 1000;
 
@@ -156,6 +157,11 @@ export default function AdminPanel() {
             <input className="field" required placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <input className="field" placeholder="Specification (e.g. 6F, 100 cm)" value={form.spec} onChange={(e) => setForm({ ...form, spec: e.target.value })} />
             <textarea className="field" rows={4} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <div className={`rounded-xl border p-3 text-sm ${(() => { const m = [!form.image_url && 'product photo', !form.seo_title && 'meta title', !form.seo_description && 'meta description', !form.intro && 'short intro', !form.features && 'key features', !form.specs && 'specifications', !form.faqs && 'custom FAQs', !form.brand && 'brand']; return m.filter(Boolean).length ? 'border-red-300 bg-red-50 text-red-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'; })()}`}>
+              {(() => { const m = [!form.image_url && 'product photo', !form.seo_title && 'meta title', !form.seo_description && 'meta description', !form.intro && 'short intro', !form.features && 'key features', !form.specs && 'specifications', !form.faqs && 'custom FAQs', !form.brand && 'brand'].filter(Boolean); return m.length ? <><b>High priority for ranking.</b> Still missing: {m.join(', ')}.</> : <><b>SEO complete.</b> All key fields are filled.</>; })()}
+            </div>
+            <label className="flex cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-[#c4161c]" checked={!form.hidden} onChange={(e) => setForm({ ...form, hidden: !e.target.checked })} />Show this product on the website</label>
+            <label className="flex cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-[#c4161c]" checked={!!form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} />Priority product (shows in the homepage Priority devices section)</label>
             <details className="rounded-xl border border-line p-3">
               <summary className="cursor-pointer text-sm font-semibold text-brand">Google / SEO settings (optional)</summary>
               <p className="mt-2 text-xs text-muted">Leave empty and the website writes these automatically from the product name, speciality and description. Fill them only if you want to control the exact text shown on Google.</p>
@@ -182,6 +188,12 @@ export default function AdminPanel() {
                   <textarea className="field mt-1" rows={3} placeholder={"Tissue sampling during endoscopy\nGI bleeding investigation"} value={form.uses || ''} onChange={(e) => setForm({ ...form, uses: e.target.value })} /></label>
                 <label className="text-xs font-medium">Custom FAQs (one per line, Question? | Answer)
                   <textarea className="field mt-1" rows={4} placeholder={"Is it single-use? | Yes, it is sterile and single-use."} value={form.faqs || ''} onChange={(e) => setForm({ ...form, faqs: e.target.value })} /></label>
+                <label className="text-xs font-medium">Certifications (CE, FDA, ISO, DRAP registration status)
+                  <input className="field mt-1" placeholder="e.g. CE marked, ISO 13485, DRAP registered" value={form.certifications || ''} onChange={(e) => setForm({ ...form, certifications: e.target.value })} /></label>
+                <label className="text-xs font-medium">Packaging (quantity per box)
+                  <input className="field mt-1" placeholder="e.g. Box of 10, individually sealed" value={form.packaging || ''} onChange={(e) => setForm({ ...form, packaging: e.target.value })} /></label>
+                <label className="text-xs font-medium">Sterilization method
+                  <input className="field mt-1" placeholder="e.g. EO gas sterilized, or Gamma sterilized" value={form.sterilization || ''} onChange={(e) => setForm({ ...form, sterilization: e.target.value })} /></label>
                 <label className="text-xs font-medium">Brand / manufacturer
                   <input className="field mt-1" placeholder={"e.g. Boston Scientific"} value={form.brand || ''} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></label>
                 <label className="text-xs font-medium">Country of origin
