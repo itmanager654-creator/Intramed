@@ -185,7 +185,7 @@ export default async function Home() {
           <Head eyebrow="Where our products come from" title={t('home.partnersHeading')} sub="Genuine devices sourced directly from trusted manufacturers." />
           <div className="reveal mt-10" style={{ '--d': '100ms' }}>
             {partners.length > 0
-              ? <LogoSlider variant="vendor" items={partners.map((p) => ({ id: p.id, name: p.name, desc: p.description, logo: p.logo_url }))} />
+              ? <LogoSlider variant="vendor" big interval={7000} items={partners.map((p) => ({ id: p.id, name: p.name, desc: p.description, logo: p.logo_url }))} />
               : <Empty text="Vendor logos will appear here" />}
           </div>
         </div>
@@ -197,7 +197,7 @@ export default async function Home() {
           <Head eyebrow="Trusted by" title={t('home.clientsHeading')} />
           <div className="reveal mt-10" style={{ '--d': '100ms' }}>
             {clients.length > 0
-              ? <LogoSlider variant="client" interval={7000} items={clients.map((c) => ({ id: c.id, name: c.label, logo: c.logo_url }))} />
+              ? <LogoSlider variant="client" big interval={7000} items={clients.map((c) => ({ id: c.id, name: c.label, logo: c.logo_url }))} />
               : <Empty text="Client logos will appear here" />}
           </div>
         </div>

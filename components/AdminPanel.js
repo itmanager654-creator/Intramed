@@ -59,7 +59,9 @@ export default function AdminPanel() {
     reset();
     return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, reset)); };
   }, []);
-  const [tab, setTab] = useState('inquiries');
+  const [tab, setTab] = useState(() => (typeof window !== 'undefined' && window.localStorage.getItem('admin-tab')) || 'inquiries');
+  useEffect(() => { try { window.localStorage.setItem('admin-tab', tab); } catch {} }, [tab]);
+  const [listCat, setListCat] = useState('all');
   const [products, setProducts] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [inquiries, setInquiries] = useState([]);
@@ -150,6 +152,21 @@ export default function AdminPanel() {
           <button className="btn btn-outline !py-2" onClick={logout}>Log out</button>
         </div>
       </div>
+      {pendingDel && (() => { const dp = products.find((x) => x.id === pendingDel); return (
+        <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm" onClick={() => setPendingDel(null)}>
+          <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-700">
+              <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg>
+            </div>
+            <h3 className="text-xl font-extrabold">Delete this product?</h3>
+            <p className="mt-2 text-sm text-muted"><b className="text-ink">{dp?.name?.replace(/\s*\(\s*\)/g, '') || 'This product'}</b> will be removed from the website and admin. This cannot be undone.</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button className="btn btn-outline" onClick={() => setPendingDel(null)}>Cancel</button>
+              <button className="btn bg-red-700 text-white hover:bg-red-600" onClick={async () => { const id = pendingDel; setPendingDel(null); try { await api('products', 'DELETE', null, `?id=${id}`); flash('Product deleted'); await loadAll(); } catch (e) { flash(e.message); } }}>Yes, delete</button>
+            </div>
+          </div>
+        </div>
+      ); })()}
       {alertMsg && (
         <button onClick={() => { setAlertMsg(''); document.title = 'Admin dashboard'; }} className="mb-6 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-left font-semibold text-white shadow-lg">
           🔔 {alertMsg} · tap to dismiss
@@ -186,6 +203,13 @@ export default function AdminPanel() {
         </div>
       )}
 
+      {tab === 'products' && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {[['all', 'All products'], ...CATEGORIES.map((c) => [c.key, c.name])].map(([k, l]) => (
+            <button key={k} onClick={() => setListCat(k)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${listCat === k ? 'border-brand bg-brand text-white' : 'border-line bg-surface'}`}>{l} ({k === 'all' ? products.length : products.filter((p) => p.category === k).length})</button>
+          ))}
+        </div>
+      )}
       {tab === 'products' && (
         <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
           <form onSubmit={saveProduct} className="card grid h-fit gap-3 p-5">
@@ -251,18 +275,11 @@ export default function AdminPanel() {
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead className="bg-surface2 text-muted"><tr><th className="p-3">Photo</th><th className="p-3">Name</th><th className="p-3">Category</th><th className="p-3"></th></tr></thead>
-              <tbody>{products.map((p) => (
+              <tbody>{products.filter((p) => listCat === 'all' || p.category === listCat).map((p) => (
                 <tr key={p.id} className="border-t border-line">
                   <td className="p-3">{p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image_url} alt="" className="h-12 w-12 rounded object-cover" /> : '—'}</td>
                   <td className="p-3 font-medium">{p.name}</td><td className="p-3 text-muted">{p.category}</td>
-                  <td className="whitespace-nowrap p-3 text-right"><button className="mr-3 text-brand" onClick={() => { setForm({ ...p, sort: p.sort ?? 0 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>{pendingDel === p.id ? (
-                      <span className="inline-flex items-center gap-3">
-                        <button className="font-semibold text-red-700" onClick={async () => { setPendingDel(null); try { await api('products', 'DELETE', null, `?id=${p.id}`); flash('Product deleted'); await loadAll(); } catch (e) { flash(e.message); } }}>Yes, delete</button>
-                        <button className="text-muted" onClick={() => setPendingDel(null)}>No</button>
-                      </span>
-                    ) : (
-                      <button className="font-semibold text-red-700 hover:underline" onClick={() => setPendingDel(p.id)}>Delete</button>
-                    )}</td>
+                  <td className="whitespace-nowrap p-3 text-right"><button className="mr-3 text-brand" onClick={() => { setForm({ ...p, sort: p.sort ?? 0 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button><button className="font-semibold text-red-700 hover:underline" onClick={() => setPendingDel(p.id)}>Delete</button></td>
                 </tr>))}
               </tbody>
             </table>

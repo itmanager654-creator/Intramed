@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Logo carousel: moves to the next set every 8 seconds, with arrows, dots and swipe. Pauses on hover/touch.
-export default function LogoSlider({ items, variant = 'client', interval = 7000 }) {
+export default function LogoSlider({ items, variant = 'client', interval = 7000, big = false }) {
   const [per, setPer] = useState(2);
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
   const startX = useRef(null);
 
   useEffect(() => {
-    const calc = () => setPer(variant === 'client' ? 1 : window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 3 : 2);
+    const calc = () => setPer(big ? 1 : window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 3 : 2);
     calc();
     window.addEventListener('resize', calc);
     return () => window.removeEventListener('resize', calc);
@@ -19,12 +19,14 @@ export default function LogoSlider({ items, variant = 'client', interval = 7000 
   const safe = Math.min(page, pages - 1);
   const go = (n) => setPage(((n % pages) + pages) % pages);
 
+  const pausedRef = useRef(false);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => {
-    if (pages < 2 || paused) return;
+    if (pages < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setTimeout(() => setPage((p) => (Math.min(p, pages - 1) + 1) % pages), interval);
-    return () => clearTimeout(id);
-  }, [safe, pages, paused, interval]);
+    const id = setInterval(() => { if (!pausedRef.current) setPage((p) => (p + 1) % pages); }, interval);
+    return () => clearInterval(id);
+  }, [pages, interval]);
 
   const chunks = Array.from({ length: pages }, (_, i) => items.slice(i * per, i * per + per));
   const arrow = 'absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink shadow-card transition hover:border-brand hover:bg-brand hover:text-white';
@@ -58,10 +60,10 @@ export default function LogoSlider({ items, variant = 'client', interval = 7000 
           {chunks.map((group, gi) => (
             <ul key={gi} className="grid w-full shrink-0 gap-4 px-1" style={{ gridTemplateColumns: `repeat(${per}, minmax(0, 1fr))` }} aria-hidden={gi !== safe ? 'true' : undefined}>
               {group.map((it) => (
-                <li key={it.id} className={`card group flex flex-col items-center justify-center gap-3 text-center transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-xl ${variant === 'client' ? 'mx-auto h-[320px] w-full p-8 md:w-1/2' : 'min-h-[150px] p-4'}`}>
-                  <div className={`grid w-full place-items-center ${variant === 'client' ? 'h-56' : 'h-20'}`}>
+                <li key={it.id} className={`card group flex flex-col items-center justify-center gap-3 text-center transition duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-xl ${big ? 'mx-auto h-[320px] w-full p-8 md:w-1/2' : 'min-h-[150px] p-4'}`}>
+                  <div className={`grid w-full place-items-center ${big ? 'h-56' : 'h-20'}`}>
                     {it.logo
-                      ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.logo} alt={`${it.name} logo`} loading="lazy" className={`${variant === 'client' ? 'max-h-48' : 'max-h-20'} w-auto max-w-full object-contain transition duration-300 group-hover:scale-105`} />
+                      ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.logo} alt={`${it.name} logo`} loading="lazy" className={`${big ? 'max-h-48' : 'max-h-20'} w-auto max-w-full object-contain transition duration-300 group-hover:scale-105`} />
                       : <span className="grid h-16 w-16 place-items-center rounded-full bg-tint font-heading text-2xl font-bold text-brand">{it.name.slice(0, 1)}</span>}
                   </div>
                   <p className="text-sm font-semibold">{it.name}</p>
