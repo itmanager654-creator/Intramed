@@ -6,7 +6,7 @@ import { getContent, contactOf } from '@/lib/content';
 import { buildMeta } from '@/lib/seo';
 import OrganArt from '@/components/OrganArt';
 import LogoSlider from '@/components/LogoSlider';
-import { LatestDevices, FeaturedDevices } from '@/components/DeviceLinks';
+import { FeaturedDevices } from '@/components/DeviceLinks';
 import JsonLd from '@/components/JsonLd';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ const FAQ = [
   ['Where can I buy surgical devices and medical equipment in Lahore?', 'IntraMed Solution is a Lahore-based supplier of disposable surgical devices serving hospitals, surgical centers and clinics across Pakistan for gastroenterology, cardiology, urology, vascular and general surgical procedures.'],
   ['What disposable medical devices does IntraMed Solution supply?', 'Four core areas: gastroenterology, cardiology, urology and peripheral vascular devices. All are sterile, single-use and meet international quality standards.'],
   ['Do you deliver outside Lahore?', 'Yes. We deliver nationwide — Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar and more — in 2-3 business days.'],
-  ['Are you a medical devices supplier or distributor in Pakistan?', 'Both. We supply directly from ready Lahore stock and also work as a distributor for hospitals sourcing cardiology, urology, gastroenterology and vascular devices in volume.'],
+  ['Are you a medical devices supplier or distributor in Pakistan?', 'Both. We supply from ready Lahore stock and also work with hospitals as a distributor for sourcing cardiology, urology, gastroenterology and vascular devices in volume.'],
 ];
 
 export default async function Home() {
@@ -123,7 +123,6 @@ export default async function Home() {
 
       <FeaturedDevices />
 
-      <LatestDevices />
 
       {featured.length > 0 && (
         <section className="section bg-alt">
@@ -182,7 +181,7 @@ export default async function Home() {
       {/* VENDORS (manufacturers we buy from) */}
       <section className="section">
         <div className="wrap">
-          <Head eyebrow="Where our products come from" title={t('home.partnersHeading')} sub="Genuine devices sourced directly from trusted manufacturers." />
+          <Head eyebrow="Our brands" title={t('home.partnersHeading')} sub="Genuine products from the brands we are dealing with." />
           <div className="reveal mt-10" style={{ '--d': '100ms' }}>
             {partners.length > 0
               ? <LogoSlider variant="vendor" big interval={7000} items={partners.map((p) => ({ id: p.id, name: p.name, desc: p.description, logo: p.logo_url }))} />
