@@ -129,7 +129,7 @@ export default async function Home() {
           <div className="wrap">
             <Head eyebrow="Popular" title={t('home.featuredHeading')} />
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {featured.map((f, i) => (
+              {featured.slice(0, 12).map((f, i) => (
                 <article key={f.id} className="reveal card group overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:shadow-xl" style={{ '--d': `${(i % 4) * 90}ms` }}>
                   <div className="overflow-hidden">
                     {f.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.image_url} alt={f.title} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="aspect-[4/3] bg-surface2" />}
@@ -137,7 +137,7 @@ export default async function Home() {
                   <div className="p-4">
                     {f.tag && <span className="rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-brand">{f.tag}</span>}
                     <h3 className="mt-2 font-semibold">{f.title}</h3>
-                    {f.description && <p className="mt-1 text-sm text-muted">{f.description}</p>}
+                    {f.description && (<details className="group/fd mt-2"><summary className="inline-flex cursor-pointer list-none items-center text-sm font-semibold text-brand hover:underline"><span className="group-open/fd:hidden">Read more</span><span className="hidden group-open/fd:inline">Read less</span></summary><p className="mt-2 whitespace-pre-line text-sm text-muted">{f.description}</p></details>)}
                   </div>
                 </article>
               ))}
