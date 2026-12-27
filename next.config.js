@@ -20,6 +20,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Force HTTPS and one canonical host (www), so bots and users never see a second copy of the site.
+      { source: '/:path*', has: [{ type: 'header', key: 'x-forwarded-proto', value: 'http' }], destination: 'https://www.intramedsolution.com/:path*', permanent: true },
+      { source: '/:path*', has: [{ type: 'host', value: 'intramedsolution.com' }], destination: 'https://www.intramedsolution.com/:path*', permanent: true },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/gastroenterology-devices.html', destination: '/gastroenterology-devices/', permanent: true },
       { source: '/cardiology-devices.html', destination: '/cardiology-devices/', permanent: true },
