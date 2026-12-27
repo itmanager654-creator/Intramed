@@ -215,12 +215,40 @@ export default function AdminPanel() {
           <form onSubmit={saveProduct} className="card grid h-fit gap-3 p-5">
             <h2 className="font-bold">{form.id ? 'Edit product' : 'Add product'}</h2>
             <select className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
-            <input className="field" required placeholder="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <input className="field" required placeholder="Product name" value={form.name} id="fld-name" onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <input className="field" placeholder="Specification (e.g. 6F, 100 cm)" value={form.spec} onChange={(e) => setForm({ ...form, spec: e.target.value })} />
-            <textarea className="field" rows={4} placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <textarea className="field" rows={4} placeholder="Description" value={form.description} id="fld-description" onChange={(e) => setForm({ ...form, description: e.target.value })} />
             <div className={`rounded-xl border p-3 text-sm ${(() => { const m = [!form.image_url && 'product photo', !form.seo_title && 'meta title', !form.seo_description && 'meta description', !form.intro && 'short intro', !form.features && 'key features', !form.specs && 'specifications', !form.faqs && 'custom FAQs', !form.brand && 'brand']; return m.filter(Boolean).length ? 'border-red-300 bg-red-50 text-red-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'; })()}`}>
               {(() => { const m = [!form.image_url && 'product photo', !form.seo_title && 'meta title', !form.seo_description && 'meta description', !form.intro && 'short intro', !form.features && 'key features', !form.specs && 'specifications', !form.faqs && 'custom FAQs', !form.brand && 'brand'].filter(Boolean); return m.length ? <><b>High priority for ranking.</b> Still missing: {m.join(', ')}.</> : <><b>SEO complete.</b> All key fields are filled.</>; })()}
             </div>
+            {(() => {
+              const t = `${form.name} ${form.intro} ${form.description} ${form.seo_title} ${form.features}`;
+              const fields = ['name', 'intro', 'description', 'seo_title', 'features'];
+              const rules = [
+                ['baloon', 'balloon'],
+                ['gastroentology|gastroentorology', 'gastroenterology'],
+                ['forcep\\b(?!s)', 'forceps'],
+                ['diagnostic centre', 'remove it from products (it is a service, not a device)'],
+              ];
+              const bad = rules.filter(([w]) => new RegExp(w, 'i').test(t));
+              return bad.length ? (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  <b>Spelling check:</b>
+                  <ul className="mt-2 grid gap-1">
+                    {bad.map(([w, f]) => {
+                      const fk = fields.find((k) => new RegExp(w, 'i').test(String(form[k] || ''))) || 'name';
+                      return (
+                        <li key={w}>
+                          <button type="button" className="text-left underline" onClick={() => { const el = document.getElementById('fld-' + fk); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); el?.focus(); }}>
+                            Go to {fk.replace('_', ' ')}: use "{f}"
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null;
+            })()}
             <label className="flex cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-[#c4161c]" checked={!form.hidden} onChange={(e) => setForm({ ...form, hidden: !e.target.checked })} />Show this product on the website</label>
             <label className="flex cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-[#c4161c]" checked={!!form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} />Priority product (shows in the homepage Priority devices section)</label>
             <details className="rounded-xl border border-line p-3">
@@ -228,7 +256,7 @@ export default function AdminPanel() {
               <p className="mt-2 text-xs text-muted">Leave empty and the website writes these automatically from the product name, speciality and description. Fill them only if you want to control the exact text shown on Google.</p>
               <div className="mt-3 grid gap-3">
                 <label className="text-xs font-medium">Meta title <span className="text-muted">({(form.seo_title || '').length}/60, ideal under 60)</span>
-                  <input className="field mt-1" maxLength={120} placeholder="e.g. Self Expandable Stent Supplier in Pakistan | IntraMed" value={form.seo_title || ''} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} /></label>
+                  <input className="field mt-1" maxLength={120} placeholder="e.g. Self Expandable Stent Supplier in Pakistan | IntraMed" value={form.seo_title || ''} id="fld-seo_title" onChange={(e) => setForm({ ...form, seo_title: e.target.value })} /></label>
                 <label className="text-xs font-medium">Meta description <span className="text-muted">({(form.seo_description || '').length}/155)</span>
                   <textarea className="field mt-1" rows={3} maxLength={300} placeholder="One or two clear sentences: what it is, where it is used, how to order." value={form.seo_description || ''} onChange={(e) => setForm({ ...form, seo_description: e.target.value })} /></label>
                 <label className="text-xs font-medium">Keywords (comma separated, optional)
@@ -240,9 +268,9 @@ export default function AdminPanel() {
               <p className="mt-2 text-xs text-muted">Fill any of these to make this product page unique. Empty fields are skipped and the website uses its standard text.</p>
               <div className="mt-3 grid gap-3">
                 <label className="text-xs font-medium">Short intro (2-3 lines, shown at the top of the product text)
-                  <textarea className="field mt-1" rows={3} placeholder={"What it is, who uses it and why it matters."} value={form.intro || ''} onChange={(e) => setForm({ ...form, intro: e.target.value })} /></label>
+                  <textarea className="field mt-1" rows={3} placeholder={"What it is, who uses it and why it matters."} value={form.intro || ''} id="fld-intro" onChange={(e) => setForm({ ...form, intro: e.target.value })} /></label>
                 <label className="text-xs font-medium">Key features (one per line)
-                  <textarea className="field mt-1" rows={4} placeholder={"Radiopaque marker\nFlexible shaft\nSingle-use and sterile"} value={form.features || ''} onChange={(e) => setForm({ ...form, features: e.target.value })} /></label>
+                  <textarea className="field mt-1" rows={4} placeholder={"Radiopaque marker\nFlexible shaft\nSingle-use and sterile"} value={form.features || ''} id="fld-features" onChange={(e) => setForm({ ...form, features: e.target.value })} /></label>
                 <label className="text-xs font-medium">Specifications (one per line, Label: value)
                   <textarea className="field mt-1" rows={4} placeholder={"Diameter: 2.4 mm\nLength: 2300 mm\nMaterial: Stainless steel"} value={form.specs || ''} onChange={(e) => setForm({ ...form, specs: e.target.value })} /></label>
                 <label className="text-xs font-medium">Uses / indications (one per line)

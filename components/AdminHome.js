@@ -25,6 +25,8 @@ async function uploadImage(file) {
 }
 
 function Section({ kind, flash }) {
+  const [editId, setEditId] = useState(null);
+  const [edit, setEdit] = useState({});
   const cfg = KINDS[kind];
   const [rows, setRows] = useState([]);
   const [vals, setVals] = useState({});
@@ -84,13 +86,25 @@ function Section({ kind, flash }) {
       </form>
       <ul className="grid gap-2">
         {rows.map((r) => (
-          <li key={r.id} className="flex items-center gap-3 rounded-lg border border-line p-2 text-sm">
+          <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-2 text-sm">
             {r[cfg.img] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r[cfg.img]} alt="" className="h-10 w-10 rounded border border-line bg-white object-contain" /> : <span className="grid h-10 w-10 place-items-center rounded bg-surface2 text-xs text-muted">—</span>}
             <span className="flex-1 font-medium">{r[cfg.name]}</span>
+            {kind === 'featured' && <button type="button" className="text-xs font-semibold text-brand hover:underline" onClick={() => { setEditId(r.id); setEdit({ title: r.title || '', tag: r.tag || '', description: r.description || '' }); }}>Edit</button>}
             <label className="cursor-pointer text-xs font-medium text-brand">{r[cfg.img] ? 'Change logo' : 'Add logo'}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => changeLogo(r.id, e)} />
             </label>
             <button className="text-muted hover:text-brand" onClick={() => del(r.id)}>Delete</button>
+          {kind === 'featured' && editId === r.id && (
+            <div className="basis-full space-y-2 border-t border-line pt-3">
+              <input className="field" placeholder="Title" value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
+              <input className="field" placeholder="Tag (e.g. Cardiology)" value={edit.tag} onChange={(e) => setEdit({ ...edit, tag: e.target.value })} />
+              <textarea className="field" rows={3} placeholder="Short description (shown behind Read more)" value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} />
+              <div className="flex gap-2">
+                <button type="button" className="btn btn-primary !py-2 text-sm" onClick={async () => { try { await call(kind, 'PUT', { id: editId, ...edit }); setEditId(null); await load(); flash('Featured product saved'); } catch (err) { flash(err.message); } }}>Save</button>
+                <button type="button" className="btn btn-outline !py-2 text-sm" onClick={() => setEditId(null)}>Cancel</button>
+              </div>
+            </div>
+          )}
           </li>
         ))}
       </ul>

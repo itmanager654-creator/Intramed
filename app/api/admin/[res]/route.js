@@ -92,9 +92,12 @@ async function _PUT(req, { params }) {
   }
   if (['partners', 'clients', 'featured'].includes(params.res) && b.id) {
     const id = Number(b.id); const url = b.url || '';
+    if (params.res === 'featured' && (b.title !== undefined || b.tag !== undefined || b.description !== undefined)) {
+      await sql`update featured set title = ${String(b.title ?? '').trim()}, tag = ${String(b.tag ?? '')}, description = ${String(b.description ?? '')} where id = ${id}`;
+    }
     if (params.res === 'partners') await sql`update partners set logo_url = ${url} where id = ${id}`;
     else if (params.res === 'clients') await sql`update clients set logo_url = ${url} where id = ${id}`;
-    else await sql`update featured set image_url = ${url} where id = ${id}`;
+    else if (b.url !== undefined) await sql`update featured set image_url = ${url} where id = ${id}`;
     return NextResponse.json({ ok: true });
   }
   if (params.res !== 'products' || !b.id) return no('Not found', 404);
