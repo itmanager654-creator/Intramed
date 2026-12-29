@@ -10,6 +10,7 @@ const LINKS = [
   ['/urology-devices/', 'Urology'],
   ['/vascular-devices/', 'Vascular'],
   ['/about/', 'About'],
+  ['/blog/', 'Blog'],
   ['/gallery/', 'Gallery'],
   ['/contact/', 'Contact'],
 ];

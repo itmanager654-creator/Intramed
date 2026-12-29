@@ -1,3 +1,4 @@
+import { ensureBlog, slugify } from '@/lib/blog';
 import { ensureProductSeo, ensureSiteContent } from '@/lib/db';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
@@ -27,6 +28,7 @@ async function _GET(_req, { params }) {
   if (params.res === 'products') return NextResponse.json(await sql`select * from products order by category, sort, id`);
   if (params.res === 'gallery') return NextResponse.json(await sql`select * from gallery order by id desc`);
   if (params.res === 'inquiries') return NextResponse.json(await sql`select * from inquiries order by id desc limit 300`);
+  if (params.res === 'posts') { await ensureBlog(); return NextResponse.json(await sql`select * from posts order by published_at desc, id desc`); }
   if (params.res === 'featured') return NextResponse.json(await sql`select * from featured order by sort, id`);
   if (params.res === 'partners') return NextResponse.json(await sql`select * from partners order by sort, id`);
   if (params.res === 'clients') return NextResponse.json(await sql`select * from clients order by sort, id`);
@@ -54,6 +56,13 @@ async function _POST(req, { params }) {
     if (!b.url) return no('Image is required');
     const r = await sql`insert into gallery (url, category, caption) values (${b.url}, ${b.category || ''}, ${b.caption || ''}) returning *`;
     return NextResponse.json(r[0]);
+  }
+  if (params.res === 'posts') {
+    await ensureBlog();
+    const slug = slugify(b.slug || b.title);
+    if (!slug || !String(b.title || '').trim()) return NextResponse.json({ error: 'Title is required' }, { status: 400 });
+    await sql`insert into posts (slug, title, excerpt, body, image_url, author, published) values (${slug}, ${String(b.title).trim()}, ${String(b.excerpt || '').trim()}, ${String(b.body || '')}, ${String(b.image_url || '')}, ${String(b.author || 'IntraMed Solution')}, ${b.published !== false})`;
+    return NextResponse.json({ ok: true });
   }
   if (params.res === 'featured') {
     if (!b.title?.trim()) return no('Title is required');
@@ -88,6 +97,11 @@ async function _PUT(req, { params }) {
         if (!upd.length) await sql`insert into site_content (key, value) values (${k}, ${val})`;
       }
     }
+    return NextResponse.json({ ok: true });
+  }
+  if (params.res === 'posts' && b.id) {
+    await ensureBlog();
+    await sql`update posts set title = ${String(b.title || '').trim()}, excerpt = ${String(b.excerpt || '').trim()}, body = ${String(b.body || '')}, image_url = ${String(b.image_url || '')}, author = ${String(b.author || 'IntraMed Solution')}, published = ${b.published !== false} where id = ${Number(b.id)}`;
     return NextResponse.json({ ok: true });
   }
   if (['partners', 'clients', 'featured'].includes(params.res) && b.id) {
@@ -133,6 +147,7 @@ async function _DELETE(req, { params }) {
   else if (params.res === 'gallery') await sql`delete from gallery where id = ${id}`;
   else if (params.res === 'inquiries') await sql`delete from inquiries where id = ${id}`;
   else if (params.res === 'featured') await sql`delete from featured where id = ${id}`;
+  else if (params.res === 'posts') { await ensureBlog(); await sql`delete from posts where id = ${id}`; }
   else if (params.res === 'partners') await sql`delete from partners where id = ${id}`;
   else if (params.res === 'clients') await sql`delete from clients where id = ${id}`;
   else return no('Not found', 404);

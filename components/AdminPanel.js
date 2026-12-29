@@ -1,3 +1,4 @@
+import BlogAdmin from '@/components/BlogAdmin';
 'use client';
 import { askConfirm } from '@/lib/dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -173,7 +174,7 @@ export default function AdminPanel() {
         </button>
       )}
       <AdminNotify flash={flash} />
-      <div className="mb-6 flex flex-wrap gap-2">{tabBtn('inquiries', `Inquiries${newCount ? ` (${newCount} new)` : ''}`)}{tabBtn('products', `Products (${products.length})`)}{tabBtn('gallery', `Gallery (${gallery.length})`)}{tabBtn('home', 'Homepage')}{tabBtn('content', 'Website text')}</div>
+      <div className="mb-6 flex flex-wrap gap-2">{tabBtn('blog', 'Blog')}{tabBtn('inquiries', `Inquiries${newCount ? ` (${newCount} new)` : ''}`)}{tabBtn('products', `Products (${products.length})`)}{tabBtn('gallery', `Gallery (${gallery.length})`)}{tabBtn('home', 'Homepage')}{tabBtn('content', 'Website text')}</div>
       {msg && (
         <button type="button" onClick={() => setMsg('')} role="status" className={`fixed left-4 right-4 top-20 z-50 mx-auto max-w-md rounded-xl px-4 py-3 text-left text-sm font-semibold shadow-xl ${msgBad ? 'bg-red-700 text-white' : 'bg-emerald-600 text-white'}`}>
           {msgBad ? '⚠ ' : '✓ '}{msg}
@@ -318,6 +319,7 @@ export default function AdminPanel() {
       {tab === 'home' && <AdminHome flash={flash} />}
       {tab === 'content' && <AdminContent flash={flash} />}
 
+      {tab === 'blog' && <BlogAdmin />}
       {tab === 'gallery' && (
         <div>
           <div className="card mb-6 grid gap-3 p-5 sm:grid-cols-3">
