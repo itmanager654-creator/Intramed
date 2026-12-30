@@ -11,6 +11,7 @@ const LINKS = [
   ['/vascular-devices/', 'Vascular'],
   ['/about/', 'About'],
   ['/blog/', 'Blog'],
+  ['/what-we-learned/', 'What we learned'],
   ['/gallery/', 'Gallery'],
   ['/contact/', 'Contact'],
 ];

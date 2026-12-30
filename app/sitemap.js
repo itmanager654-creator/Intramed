@@ -31,6 +31,6 @@ export default async function sitemap() {
   }).filter(Boolean);
   await ensureBlog();
   const posts = await query`select slug, published_at from posts where published = true`;
-  const blogUrls = [{ url: `${SITE.url}/blog/`, lastModified: all, changeFrequency: 'weekly', priority: 0.6 }, ...posts.map((p) => ({ url: `${SITE.url}/blog/${p.slug}/`, lastModified: new Date(p.published_at), changeFrequency: 'monthly', priority: 0.6 }))];
+  const blogUrls = [{ url: `${SITE.url}/what-we-learned/`, lastModified: all, changeFrequency: 'monthly', priority: 0.5 }, { url: `${SITE.url}/blog/`, lastModified: all, changeFrequency: 'weekly', priority: 0.6 }, ...posts.map((p) => ({ url: `${SITE.url}/blog/${p.slug}/`, lastModified: new Date(p.published_at), changeFrequency: 'monthly', priority: 0.6 }))];
   return [...base, ...productUrls, ...blogUrls];
 }

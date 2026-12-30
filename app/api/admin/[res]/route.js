@@ -1,4 +1,4 @@
-import { ensureBlog, slugify } from '@/lib/blog';
+import { ensureBlog, slugify as blogSlugify } from '@/lib/blog';
 import { ensureProductSeo, ensureSiteContent } from '@/lib/db';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
@@ -59,7 +59,7 @@ async function _POST(req, { params }) {
   }
   if (params.res === 'posts') {
     await ensureBlog();
-    const slug = slugify(b.slug || b.title);
+    const slug = blogSlugify(b.slug || b.title);
     if (!slug || !String(b.title || '').trim()) return NextResponse.json({ error: 'Title is required' }, { status: 400 });
     await sql`insert into posts (slug, title, excerpt, body, image_url, author, published) values (${slug}, ${String(b.title).trim()}, ${String(b.excerpt || '').trim()}, ${String(b.body || '')}, ${String(b.image_url || '')}, ${String(b.author || 'IntraMed Solution')}, ${b.published !== false})`;
     return NextResponse.json({ ok: true });
