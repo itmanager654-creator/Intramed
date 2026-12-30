@@ -1,5 +1,5 @@
-import BlogAdmin from '@/components/BlogAdmin';
 'use client';
+import BlogAdmin from '@/components/BlogAdmin';
 import { askConfirm } from '@/lib/dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '@/lib/categories';
