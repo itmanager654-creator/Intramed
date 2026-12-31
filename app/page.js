@@ -49,6 +49,18 @@ export default async function Home() {
 
   return (
     <>
+      {/* FULL-WIDTH BANNER */}
+      <section className="relative w-full overflow-hidden bg-white">
+        <img
+          src="/hero-banner.webp"
+          alt="IntraMed Solution: premium medical devices for gastroenterology, cardiology, urology, vascular and surgical care across Pakistan"
+          width={1920}
+          height={1080}
+          fetchPriority="high"
+          className="block h-auto w-full"
+        />
+      </section>
+
       {/* HERO */}
       <section className="hero-bg relative overflow-hidden border-b border-line">
         <div className="blob pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand/10 blur-3xl" />
