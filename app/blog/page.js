@@ -17,23 +17,27 @@ export default async function BlogIndex() {
   const posts = await queryStrict`select slug, title, excerpt, image_url, published_at from posts where published = true order by published_at desc`;
   return (
     <section className="section">
-      <div className="wrap">
+      <div className="wrap max-w-4xl">
         <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">Blog</p>
-        <h1 className="mb-10 text-3xl font-extrabold md:text-5xl">Guides for hospitals and cath-labs</h1>
-        <div className="grid gap-6 md:grid-cols-2">
+        <h1 className="mb-8 text-3xl font-extrabold md:text-4xl">Choose an article to read</h1>
+        <ul className="grid gap-3">
           {posts.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}/`} className="card group overflow-hidden transition hover:-translate-y-1 hover:shadow-xl">
-              <div className="aspect-[16/9] overflow-hidden bg-surface2">
-                {p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="grid h-full place-items-center text-sm text-muted">IntraMed Solution</div>}
-              </div>
-              <div className="p-5">
-                <p className="text-xs text-muted">{new Date(p.published_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' })}</p>
-                <h2 className="mt-1 text-xl font-bold group-hover:text-brand">{p.title}</h2>
-                <p className="mt-2 text-sm text-muted">{p.excerpt}</p>
-              </div>
-            </Link>
+            <li key={p.slug}>
+              <Link href={`/blog/${p.slug}/`} className="card group flex items-center gap-4 p-3 transition hover:border-brand hover:shadow-lg">
+                <span className="grid h-16 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface2 md:h-20 md:w-28">
+                  {p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="text-[10px] font-semibold text-brand">IntraMed</span>}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted">{new Date(p.published_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' })}</span>
+                  <span className="block truncate text-base font-bold group-hover:text-brand md:text-lg">{p.title}</span>
+                  <span className="mt-0.5 block line-clamp-1 text-sm text-muted">{p.excerpt}</span>
+                </span>
+                <span className="hidden shrink-0 text-sm font-semibold text-brand md:block">Read →</span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
+        {posts.length === 0 && <p className="text-muted">No articles yet.</p>}
         <p className="mt-10 text-sm text-muted">Questions about a product? <a href={`${SITE.url}/contact/`} className="font-semibold text-brand hover:underline">Contact IntraMed Solution</a>.</p>
       </div>
     </section>

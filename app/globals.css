@@ -166,3 +166,9 @@ body.app-mode { background: #f7f5f4; }
 .acc-backdrop { background: rgba(20,18,18,.38); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 @keyframes accPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 .acc-pop { animation: accPop .22s ease-out both; }
+
+/* Mobile menu: a floating side panel on the right. Page stays visible behind it. */
+.mobile-menu { display: block !important; position: fixed; top: 76px; right: 12px; width: min(17rem, calc(100vw - 24px)); max-height: 70vh; overflow-y: auto; background: rgba(255,255,255,0.93); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.06); border-radius: 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,0.35); z-index: 60; opacity: 0; transform: translateX(14px); pointer-events: none; transition: opacity 0.25s ease, transform 0.3s ease; }
+.mobile-menu.is-open { opacity: 1; transform: none; pointer-events: auto; border-bottom-color: rgba(0,0,0,0.06); }
+.mobile-menu > div { overflow: visible !important; }
+.mobile-menu nav { padding: 0.6rem !important; max-width: none !important; }

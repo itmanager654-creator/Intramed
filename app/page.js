@@ -121,6 +121,24 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="section">
+        <div className="wrap">
+          <div className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">What we learned</p>
+              <h2 className="text-3xl font-bold md:text-4xl">Heat can ruin a sterile device</h2>
+              <p className="mt-3 text-muted">Sterile packs, plastics and latex lose quality in high temperatures, even before the expiry date. Here is how we store and deliver, and what hospitals should check on arrival.</p>
+              <Link href="/what-we-learned/" className="btn btn-outline mt-6 inline-flex">Read what we learned</Link>
+            </div>
+            <ul className="grid gap-3 text-sm">
+              {['Store in a cool, dry place away from sunlight', 'Check sealed packs and expiry on arrival', 'Keep batch numbers for every item'].map((t) => (
+                <li key={t} className="card flex gap-3 p-4"><span className="text-brand">✓</span><span>{t}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <FeaturedDevices />
 
 
