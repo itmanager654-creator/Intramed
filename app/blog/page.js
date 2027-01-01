@@ -20,16 +20,16 @@ export default async function BlogIndex() {
       <div className="wrap max-w-4xl">
         <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-brand">Blog</p>
         <h1 className="mb-8 text-3xl font-extrabold md:text-4xl">Choose an article to read</h1>
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {posts.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/blog/${p.slug}/`} className="card group flex items-center gap-4 p-3 transition hover:border-brand hover:shadow-lg">
+            <li key={p.slug} className="min-w-0">
+              <Link href={`/blog/${p.slug}/`} className="card group flex min-w-0 items-center gap-4 p-3 transition hover:border-brand hover:shadow-lg">
                 <span className="grid h-16 w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface2 md:h-20 md:w-28">
                   {p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="text-[10px] font-semibold text-brand">IntraMed</span>}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs text-muted">{new Date(p.published_at).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' })}</span>
-                  <span className="block truncate text-base font-bold group-hover:text-brand md:text-lg">{p.title}</span>
+                  <span className="block break-words text-base font-bold leading-snug group-hover:text-brand md:text-lg">{p.title}</span>
                   <span className="mt-0.5 block line-clamp-1 text-sm text-muted">{p.excerpt}</span>
                 </span>
                 <span className="hidden shrink-0 text-sm font-semibold text-brand md:block">Read →</span>

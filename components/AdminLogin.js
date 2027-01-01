@@ -15,7 +15,7 @@ export default function AdminLogin() {
   return (
     <div className="wrap section max-w-md">
       <WrongPasswordAlert open={wrong} onClose={() => setWrong(false)} />
-      <form onSubmit={submit} className="card grid gap-3 p-6">
+      <form method="post" action="/api/admin/login/" onSubmit={submit} className="card grid gap-3 p-6">
         <h1 className="text-2xl font-bold">Admin login</h1>
         <PasswordField name="password" required placeholder="Password" autoComplete="current-password" />
         {err && <p role="alert" className="text-sm font-medium text-brand">{err}</p>}
